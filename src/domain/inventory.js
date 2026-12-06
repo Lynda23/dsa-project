@@ -1,6 +1,7 @@
 import { newId, referenceCode } from './ids.js';
 import { Queue } from './waitlistQueue.js';
 import { DomainError } from './errors.js';
+import { summarizeEvent } from './eventSearch.js';
 
 export const MAX_TICKETS_PER_BOOKING = 10;
 const HOLDS_SEATS = new Set(['pending', 'paid']);
