@@ -149,3 +149,28 @@ export function offerNextOnWaitlist(store, tierId) {
   if (!head || seatsLeft(tier) < head.quantity) return undefined;
   return queue.dequeue();
 }
+
+export function publishEvent(store, eventId) {
+  const event = getEvent(store, eventId);
+  if (event.tierIds.length === 0) {
+    throw new DomainError('INVALID_STATE', 'Add at least one ticket tier before publishing');
+  }
+  event.status = 'published';
+  return event;
+}
+
+export function unpublishEvent(store, eventId) {
+  const event = getEvent(store, eventId);
+  if (event.status !== 'published') {
+    throw new DomainError('INVALID_STATE', 'Only published events can be unpublished');
+  }
+  event.status = 'draft';
+  return event;
+}
+
+// Public event list: drafts are hidden unless explicitly requested.
+export function listEventSummaries(store, { publishedOnly = true } = {}) {
+  return [...store.events.values()]
+    .filter((event) => !publishedOnly || event.status === 'published')
+    .map((event) => summarizeEvent(event, event.tierIds.map((id) => store.tiers.get(id))));
+}
